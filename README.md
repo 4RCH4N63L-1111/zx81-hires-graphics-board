@@ -4,7 +4,7 @@ A KiCad 7 re-creation of the **G007 Hi-Res Graphics Pack** for the Sinclair ZX81
 
 The board plugs into the ZX81's rear expansion edge connector, and a RAM pack plugs into the through port on the far end.
 
-> **Status: untested design.** Revision 3 fixes the v2 build, where the ZX81 and RAM-pack ports were wired the wrong way round. Run KiCad ERC/DRC yourself and check the board against your own hardware before ordering. See [Known issues](#known-issues).
+> **Status: untested design.** Revision 3 fixes the v2 build, where the ZX81 and RAM-pack ports were wired the wrong way round. Revision 3.1 brings the schematic into line with the PCB and passes KiCad 10 ERC and DRC with no violations. Check the board against your own hardware before ordering. See [Known issues](#known-issues).
 
 ![PCB, top (KiCad 3D render)](docs/images/pcb_3d_top.png)
 
@@ -28,8 +28,8 @@ The board plugs into the ZX81's rear expansion edge connector, and a RAM pack pl
 |---|---|
 | Size | 134.3 × 117.9 mm overall, with a stepped outline. A 59.6 mm finger tab sits at each end. |
 | Layers | 2. All parts are through-hole. |
-| J2 (top tab) | ZX81 side. The original fits a 23-way socket here, which takes the ZX81's edge connector. |
-| J1 (bottom tab, key slot) | RAM-pack through port, as edge fingers |
+| J2 (top tab, straight edge) | **ZX81 end.** Fit a 23-way socket here; the ZX81's edge connector plugs into it. Carries /ROMCS and /RAMCS. |
+| J1 (bottom tab, keyed) | **Keyed end: plugs into the RAM pack.** Edge fingers with the key slot at position 3. /ROMCS and /RAMCS are not connected here. |
 | Logic | U101 74HCT126, U102 74HC04, U103 74HC125, U104 74HC11, U105 74HC00, U106 74LS02, U107 74HC27, U108 74LS260, U109 74HC74, U110 74HC374 |
 | ROM | U11, a 2716 (2K) EPROM holding the G007 firmware |
 | Passives | R1 1k; C1–C3 100n decoupling |
@@ -60,6 +60,19 @@ The v2 board was built and tested, and the two ports turned out to be the wrong 
 
 ![v3 re-routed nets highlighted](docs/images/v3_rerouted_nets.png)
 
+### Revision 3.1 (KiCad check fixes)
+
+- **Schematic:** J2 A2 and B23 are now wired to /RAM_CS and /ROM_CS, matching the PCB. J1 A2 and B23 are marked as no-connects. Off-grid parts were snapped to the grid.
+- **PCB nets:** net names were updated to match the schematic, and unused pins got their own no-connect nets. Copper is unchanged.
+- **Silkscreen:**
+  - J1 now reads "KEYED END: PLUGS INTO RAM PACK" and J2 reads "ZX81 END: ZX81 PLUGS IN HERE (FIT SOCKET)".
+  - The C1–C3 and R1 outlines no longer cover pads.
+  - The title text and C3 label were moved clear of other parts.
+- **Rules:**
+  - Copper-to-edge clearance is 0.3 mm.
+  - A custom rule (`.kicad_dru`) lets the J1 and J2 edge fingers run to the board edge.
+- **KiCad 10.0.8 results:** ERC 0 violations; DRC 0 violations, 0 unconnected items, 0 schematic-parity issues.
+
 You can rework an existing v2 board as follows:
 1. Cut the tracks to D6 and D7 (A7, A1) at J1 and J2.
 2. Cut ROM_CS (B23) and RAM_CS (A2) at J1.
@@ -83,7 +96,7 @@ You can rework an existing v2 board as follows:
 The PCB has no mounting holes, so the enclosure clamps the board by its edge:
 
 - **Base** (`enclosure/zx81_hires_enclosure_base.stl`): a shallow tray. The PCB rests on its 2 mm walls, with 4 mm of space underneath for component leads. Two low ribs stop the board flexing.
-- **Lid** (`enclosure/zx81_hires_enclosure_lid.stl`): inner walls press down on the same 2 mm rim of the board. The outer skirt slides over the PCB edge and the base as a friction fit. There is 14 mm of headroom for socketed ICs, vent slots over the logic, and engraved labels marking the J2 (ZX81) and J1 (RAM) ends.
+- **Lid** (`enclosure/zx81_hires_enclosure_lid.stl`): inner walls press down on the same 2 mm rim of the board. The outer skirt slides over the PCB edge and the base as a friction fit. There is 14 mm of headroom for socketed ICs, vent slots over the logic, and engraved labels marking the J2 (ZX81) and J1 (to RAM pack) ends.
 - Both finger tabs pass through notches in the skirt and stay fully exposed.
 
 Print both parts flat, with the lid roof down. No supports are needed, and PLA or PETG at 0.2 mm layers works. The outline came from a photo, so **check `body_w`, `body_h` and `over` in the `.scad` against your board** and re-export if needed:
@@ -274,14 +287,11 @@ For C, [z88dk](https://github.com/z88dk/z88dk) has a G007 graphics library (`-cl
 
 ## Known issues
 
-- **The schematic does not show J2's /RAM_CS and /ROM_CS connections.** The PCB is correct: J2 A2 = /RAM_CS and J2 B23 = /ROM_CS, as the v3 notes require. In the schematic, those J2 pins are unconnected and the U105 labels are left dangling. KiCad's ERC (6 errors) and schematic-parity check flag this. Running "Update PCB from Schematic" would delete these two PCB connections, so do not run it until the schematic is fixed.
-- The remaining DRC items are cosmetic or expected:
-  - Edge-finger pads run to the board edge, which is required.
-  - D7 and D7′ tracks are 0.34–0.42 mm from the edge (the KiCad default is 0.5 mm).
-  - Silkscreen overlaps pads on C1–C3 and R1.
-  - KiCad 10 names nets differently from KiCad 7. This is a naming difference only.
+- The design has not been built and tested in its v3/v3.1 form.
+- The board outline was scaled from a photograph and is good to about ±1 mm.
 - Some inputs are assumed to be tied to 0 V and need checking against an original board: U101 pins 9/12, U103 pins 9/12 and U108 pin 8.
-- U110 is a 74HC374 in the schematic. The design notes call it a 74LS374 in one place.
+- The design notes call U110 a 74LS374 in one place. The schematic and BOM use a 74HC374.
+- The files are in KiCad 7 format. Opening and saving them in KiCad 8 or later upgrades the file format.
 
 ## Credits
 

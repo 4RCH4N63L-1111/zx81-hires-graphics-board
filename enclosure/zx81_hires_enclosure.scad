@@ -98,10 +98,10 @@ module lid_shape() {
                                      font = "Liberation Sans:style=Bold");
         // tab end markers so the board goes in the right way round
         translate([tab_w/2, body_h - 7, -0.01]) mirror([0, 1, 0])
-            linear_extrude(0.6) text("J1 RAM", size = 4, halign = "center",
+            linear_extrude(0.6) text("J1: TO RAM PACK", size = 4, halign = "center",
                                      font = "Liberation Sans:style=Bold");
         translate([tab_w/2, 4, -0.01]) mirror([0, 1, 0])
-            linear_extrude(0.6) text("J2 ZX81", size = 4, halign = "center",
+            linear_extrude(0.6) text("J2: ZX81", size = 4, halign = "center",
                                      font = "Liberation Sans:style=Bold");
     }
 }
