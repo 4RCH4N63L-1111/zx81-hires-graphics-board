@@ -1,0 +1,41 @@
+ZX81 Hi-Res Graphics Board (v3) - G007 alternative (non-Maplin) circuit - KiCad 7 project   [UNTESTED DESIGN]
+=========================================================================================================
+REVISION 3 - corrections after building and testing a v2 board (the two ports were the wrong way round):
+  J2 (top, blue-socket end) is the ZX81 side.   J1 (bottom, bare fingers + key slot) is the RAM-pack side.
+  ZX81 side (J2): /ROM_CS -> U105 (74LS00) pin 3, /RAM_CS -> U105 pin 11, D7 -> U11 (EPROM) pin 17, D6 -> U11 pin 16
+                  (D6/D7 are on the same nets as the EPROM, U101/U103 buffers and U110 pins 16/19).
+  RAM side  (J1): D7 -> U110 (74LS374) pin 18, D6 -> U110 pin 17 (nets D7'/D6', via the U101/U103 buffer pair).
+                  /ROM_CS and /RAM_CS are NOT connected to J1 (pads J1 B23 and J1 A2 are left unconnected).
+  Only these six nets (/D6 /D7 D6' D7' /ROM_CS /RAM_CS) were re-routed; everything else is unchanged from v2.
+  Silkscreen labels on the PCB and the schematic labels were updated to match.
+  DRC (own checker): 0 clearance/short violations at 0.2 mm, no open nets, edge >=0.3 mm, hole spacing OK.
+  Rework for an existing v2 board = cut the tracks to J1/J2 D6, D7 (A7, A1), cut ROM_CS (B23) and RAM_CS (A2) at J1,
+  then add the wires listed above.
+
+Open "ZX81 Hi-Res Graphics Board (v3).kicad_pro" (schematic and PCB share the same name). The symbol and footprint libraries keep the internal name G007HiRes.
+
+REVISION 2 - board outline and placement now taken from the photograph of the assembled board:
+* Stepped outline: 59.6 mm-wide finger tabs at both ends, shoulders 8.7 mm deep either side of the main body,
+  overall 134.3 x 117.9 mm. Key slot (1.85 x 8.5 mm) at the bottom (ZX81 plug) end, at finger position 3.
+* Scale from the 2.54 mm finger pitch in the photo (about 18.36 px/mm); the photo has ~3 % perspective, so
+  dimensions are good to roughly +/-1 mm - measure your board and adjust the outline before ordering.
+* ICs, EPROM (24-pin), R1 and caps placed where they are on the photo (pin 1 bottom-left on the horizontal chips,
+  top-left on U110 and U11). C3 is not visible in the photo; its position is a guess.
+* Fingers: pin 23 at left ... pin 1 at right as in the photo; A side on F.Cu, B side on B.Cu.
+* Tracks are AUTOROUTED (the photographed tracks were not copied), so the PCB is electrically equivalent to the
+  schematic but looks different from the photographed board.
+* The top end of the photographed board carries a blue 23-way socket (RAM-pack through port) soldered onto
+  lands. This project models the top end as edge fingers instead (same pitch/positions) - replace J2 with the
+  socket footprint if you want to fit the same socket.
+
+Designators follow the new schematic: U101 74HCT126, U102 74HC04, U103 74HC125, U104 74HC11, U105 74HC00,
+U106 74LS02, U107 74HC27, U108 74LS260, U109 74HC74, U110 74HC374, U11 2716 (24-pin), R1 1k, C1-C3 100n.
+Checks run with my own scripts (KiCad itself not available): no open nets, 0 clearance/short violations at 0.2 mm,
+hole spacing OK, tracks >=0.3 mm inside the stepped outline, schematic and PCB nets agree on all 266 pins.
+Please run KiCad DRC/ERC once on opening.
+
+CIRCUIT DIFFERENCES FROM MAPLIN, AND ASSUMPTIONS (unchanged from revision 1)
+* One pull-up (R1) instead of two; IC3 -> 74xx125, IC6 -> 74xx02, gates used in a different order.
+* /RD and /RD' are a single wire on the new schematic. U101 gates 3/4 force D7/D6 low via gfx_force_nop.
+* Short stubs treated as 0 V: U101 pins 9/12, U103 pins 9/12, U108 pin 8 - verify.
+* EPROM uses the 2716 pinout (pin 21 = +5V) in a 24-pin footprint; the photo shows a D2732 - change if needed.
